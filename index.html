@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мировое время · темы · реклама · календарь</title>
+  <style>
+    /* ---------- ПЕРЕМЕННЫЕ (тёмная тема по умолчанию) ---------- */
+    :root {
+      --bg: #0a0f1e;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --border: #334155;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      --radius: 20px;
+      --transition: 0.25s ease;
+      --ad-bg: #1a2332;
+      --ad-border: #2d3f55;
+      --weekend: #f87171;
+      --today: #38bdf8;
+      --other-month: #475569;
+    }
+    body.theme-light {
+      --bg: #eef2f6; --surface: #ffffff; --card: #f8fafc; --card-hover: #f1f5f9;
+      --text: #0f172a; --text-secondary: #475569; --accent: #2563eb;
+      --accent-glow: rgba(37, 99, 235, 0.15); --border: #cbd5e1;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.08); --ad-bg: #e2e8f0; --ad-border: #cbd5e1;
+      --weekend: #dc2626; --today: #2563eb; --other-month: #94a3b8;
+    }
+    body.theme-nature {
+      --bg: #0b1f1a; --surface: #132d26; --card: #1a3a31; --card-hover: #20473c;
+      --text: #e2f0e9; --text-secondary: #8bb8a8; --accent: #4ade80;
+      --accent-glow: rgba(74, 222, 128, 0.2); --border: #2d5a4b;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.6); --ad-bg: #0f2a22; --ad-border: #2d5a4b;
+      --weekend: #fb7185; --today: #4ade80; --other-month: #4b6b5e;
+    }
+    body.theme-sunset {
+      --bg: #1a0f1a; --surface: #2d1a2b; --card: #3d2438; --card-hover: #4a2d44;
+      --text: #fce7f3; --text-secondary: #d9a8c4; --accent: #fb923c;
+      --accent-glow: rgba(251, 146, 60, 0.25); --border: #5e3a52;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.6); --ad-bg: #2a1526; --ad-border: #5e3a52;
+      --weekend: #f472b6; --today: #fb923c; --other-month: #7a5570;
+    }
+    body.theme-ocean {
+      --bg: #04121f; --surface: #0a1f2e; --card: #0f2b3d; --card-hover: #143649;
+      --text: #e0f2fe; --text-secondary: #7bb8d4; --accent: #22d3ee;
+      --accent-glow: rgba(34, 211, 238, 0.25); --border: #1e4b63;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.7); --ad-bg: #061a28; --ad-border: #1e4b63;
+      --weekend: #67e8f9; --today: #22d3ee; --other-month: #2c5a72;
+    }
+    body.theme-lavender {
+      --bg: #140f1e; --surface: #1f1830; --card: #2b2240; --card-hover: #352b4f;
+      --text: #ede9fe; --text-secondary: #b4a5d6; --accent: #c084fc;
+      --accent-glow: rgba(192, 132, 252, 0.25); --border: #443366;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.6); --ad-bg: #1a1228; --ad-border: #443366;
+      --weekend: #f0abfc; --today: #c084fc; --other-month: #5c4a7a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 24px 20px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .app { max-width: 1200px; width: 100%; }
+
+    /* ---------- HEADER ---------- */
+    header { text-align: center; margin-bottom: 24px; }
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--accent), var(--text));
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; margin-bottom: 8px;
+    }
+    .subtitle { color: var(--text-secondary); font-size: 1rem; transition: color var(--transition); }
+
+    /* ---------- ТЕМЫ ---------- */
+    .theme-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px; }
+    .theme-btn {
+      padding: 9px 18px; border-radius: 40px; border: 2px solid var(--border);
+      background: var(--surface); color: var(--text-secondary);
+      font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      transition: all var(--transition); display: flex; align-items: center;
+      gap: 8px; box-shadow: var(--shadow);
+    }
+    .theme-btn:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
+    .theme-btn.active { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+    .theme-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+    /* ---------- ПАНЕЛЬ УПРАВЛЕНИЯ ---------- */
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 12px; margin-bottom: 22px; padding: 14px 18px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      transition: all var(--transition);
+    }
+    .search-wrap { flex: 1 1 200px; max-width: 300px; position: relative; }
+    .search-wrap input {
+      width: 100%; padding: 10px 14px 10px 38px;
+      border-radius: 40px; border: 2px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.88rem;
+      outline: none; transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+    .search-wrap input::placeholder { color: var(--text-secondary); }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--text-secondary); font-size: 0.95rem; pointer-events: none;
+    }
+    .control-group { display: flex; align-items: center; gap: 8px; }
+    .toggle-btn {
+      padding: 8px 16px; border-radius: 40px; border: 2px solid var(--border);
+      background: var(--card); color: var(--text-secondary); font-weight: 600;
+      font-size: 0.8rem; cursor: pointer; transition: all var(--transition);
+      display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .toggle-btn:hover { border-color: var(--accent); color: var(--text); }
+    .toggle-btn.on { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+
+    /* ---------- КАЛЕНДАРЬ ---------- */
+    .calendar-section {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 18px 20px; margin-bottom: 22px;
+      transition: all var(--transition);
+    }
+    .calendar-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+    }
+    .calendar-title {
+      font-size: 1.15rem; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .calendar-nav { display: flex; gap: 8px; align-items: center; }
+    .cal-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid var(--border); background: var(--card);
+      color: var(--text-secondary); cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition); font-weight: 700;
+    }
+    .cal-btn:hover { border-color: var(--accent); color: var(--accent); transform: scale(1.05); }
+    .cal-today-btn {
+      padding: 7px 14px; border-radius: 30px; border: 2px solid var(--border);
+      background: var(--card); color: var(--text-secondary);
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .cal-today-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .calendar-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .cal-weekday {
+      text-align: center; font-size: 0.72rem; font-weight: 700;
+      color: var(--text-secondary); padding: 6px 0;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .cal-weekday.weekend { color: var(--weekend); }
+    .cal-day {
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+      cursor: default; transition: all var(--transition);
+      position: relative; color: var(--text);
+      user-select: none;
+    }
+    .cal-day.other-month { color: var(--other-month); opacity: 0.5; }
+    .cal-day.weekend { color: var(--weekend); }
+    .cal-day.today {
+      background: var(--accent-glow); color: var(--accent);
+      font-weight: 800; box-shadow: inset 0 0 0 2px var(--accent);
+    }
+    .cal-day:hover:not(.other-month) {
+      background: var(--card-hover);
+    }
+    .cal-day.today:hover { background: var(--accent-glow); }
+    .cal-day .day-num { position: relative; z-index: 1; }
+
+    /* ---------- РЕКЛАМА ---------- */
+    .ad-banner {
+      position: relative; background: var(--ad-bg);
+      border: 1px dashed var(--ad-border); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 22px; text-align: center;
+      box-shadow: var(--shadow); transition: all var(--transition); overflow: hidden;
+    }
+    .ad-banner::after {
+      content: 'РЕКЛАМА'; position: absolute; top: 6px; right: 12px;
+      font-size: 0.6rem; letter-spacing: 1.5px; color: var(--text-secondary);
+      opacity: 0.55; font-weight: 700;
+    }
+    .ad-headline {
+      font-size: 1.1rem; font-weight: 700; color: var(--accent);
+      margin-bottom: 6px; transition: color var(--transition);
+    }
+    .ad-text { font-size: 0.85rem; color: var(--text-secondary); }
+    .ad-cta {
+      display: inline-block; margin-top: 10px; padding: 7px 20px;
+      border-radius: 30px; background: var(--accent-glow); color: var(--accent);
+      font-size: 0.8rem; font-weight: 700; text-decoration: none;
+      border: 1px solid var(--accent); transition: all var(--transition);
+      cursor: pointer;
+    }
+    .ad-cta:hover { background: var(--accent); color: var(--bg); }
+
+    /* ---------- СЕТКА ЧАСОВ ---------- */
+    .clock-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .clock-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 18px;
+      box-shadow: var(--shadow); transition: all var(--transition);
+      position: relative; overflow: hidden; cursor: pointer;
+    }
+    .clock-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 3px; background: var(--accent); opacity: 0.6;
+      transition: opacity var(--transition);
+    }
+    .clock-card:hover {
+      transform: translateY(-4px); border-color: var(--accent);
+      box-shadow: 0 12px 28px var(--accent-glow);
+      background: var(--card-hover);
+    }
+    .clock-card.pinned { border-color: var(--accent); }
+    .clock-card.pinned::after {
+      content: '★'; position: absolute; top: 10px; right: 12px;
+      color: var(--accent); font-size: 1rem;
+    }
+    .city { font-size: 1.15rem; font-weight: 700; margin-bottom: 3px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .country { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 14px; }
+    .time {
+      font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em; color: var(--accent); line-height: 1.1;
+      text-shadow: 0 0 24px var(--accent-glow); transition: all var(--transition);
+    }
+    .date { font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px; }
+    .tz-label {
+      font-size: 0.7rem; color: var(--text-secondary); margin-top: 12px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+      font-family: monospace; display: flex; justify-content: space-between; align-items: center;
+    }
+    .day-phase { font-size: 0.75rem; opacity: 0.8; }
+    .day-bar {
+      margin-top: 10px; height: 4px; border-radius: 2px;
+      background: var(--border); overflow: hidden; position: relative;
+    }
+    .day-bar-fill {
+      height: 100%; background: var(--accent); border-radius: 2px;
+      transition: width 1s linear;
+    }
+    .expand-icon {
+      position: absolute; top: 10px; right: 10px;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--card-hover); color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; opacity: 0; transition: all var(--transition);
+      border: 1px solid var(--border);
+    }
+    .clock-card:hover .expand-icon { opacity: 1; }
+    .clock-card.pinned .expand-icon { right: 34px; }
+
+    /* ---------- МОДАЛКА ПОЛНОЭКРАННОГО ПРОСМОТРА ---------- */
+    .fullscreen-modal {
+      position: fixed; inset: 0; z-index: 1000;
+      background: var(--bg); display: flex; align-items: center; justify-content: center;
+      padding: 20px; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .fullscreen-modal.open { opacity: 1; pointer-events: auto; }
+    .fullscreen-content {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+      padding: 40px; max-width: 700px; width: 100%;
+      text-align: center; position: relative;
+      transform: scale(0.92); transition: transform 0.3s ease;
+    }
+    .fullscreen-modal.open .fullscreen-content { transform: scale(1); }
+    .fs-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 2px solid var(--border); background: var(--surface);
+      color: var(--text-secondary); font-size: 1.1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+    .fs-close:hover { border-color: var(--accent); color: var(--accent); transform: rotate(90deg); }
+    .fs-city { font-size: 2rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .fs-country { font-size: 1rem; color: var(--text-secondary); margin-bottom: 24px; }
+    .fs-time {
+      font-size: clamp(3.5rem, 12vw, 6rem); font-weight: 800;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+      color: var(--accent); line-height: 1;
+      text-shadow: 0 0 48px var(--accent-glow); margin-bottom: 12px;
+    }
+    .fs-date { font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 8px; }
+    .fs-phase { font-size: 1.1rem; color: var(--accent); margin-bottom: 24px; }
+    .fs-bar-wrap {
+      max-width: 400px; margin: 0 auto 24px;
+    }
+    .fs-bar-label {
+      display: flex; justify-content: space-between;
+      font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 6px;
+    }
+    .fs-bar {
+      height: 8px; border-radius: 4px; background: var(--border);
+      overflow: hidden;
+    }
+    .fs-bar-fill {
+      height: 100%; background: var(--accent); border-radius: 4px;
+      transition: width 1s linear;
+    }
+    .fs-tz {
+      font-family: monospace; font-size: 0.85rem; color: var(--text-secondary);
+      padding-top: 16px; border-top: 1px solid var(--border);
+    }
+
+    /* ---------- ПУСТОЕ СОСТОЯНИЕ ---------- */
+    .empty-state {
+      grid-column: 1 / -1; text-align: center; padding: 40px 20px;
+      color: var(--text-secondary); font-size: 1rem;
+    }
+
+    footer { margin-top: 32px; text-align: center; font-size: 0.78rem; color: var(--text-secondary); opacity: 0.7; }
+
+    .scroll-top {
+      position: fixed; bottom: 24px; right: 24px;
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--accent); color: var(--bg); border: none;
+      font-size: 1.3rem; cursor: pointer; box-shadow: 0 4px 16px var(--accent-glow);
+      opacity: 0; pointer-events: none; transition: all var(--transition); z-index: 50;
+    }
+    .scroll-top.visible { opacity: 1; pointer-events: auto; }
+    .scroll-top:hover { transform: translateY(-3px); }
+
+    @media (max-width: 600px) {
+      body { padding: 16px 12px; }
+      .clock-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .clock-card { padding: 14px 12px; }
+      .time { font-size: 1.6rem; }
+      .city { font-size: 0.95rem; }
+      .theme-btn { padding: 8px 14px; font-size: 0.78rem; }
+      .controls { padding: 12px; gap: 10px; }
+      .calendar-section { padding: 14px; }
+      .cal-day { font-size: 0.78rem; }
+      .fullscreen-content { padding: 28px 20px; }
+    }
+    @media (max-width: 380px) {
+      .clock-grid { grid-template-columns: 1fr; }
+    }
+
+    .clock-card { animation: fadeUp 0.4s ease backwards; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .clock-card.hidden { display: none; }
+
+    body.modal-open { overflow: hidden; }
+  </style>
+</head>
+<body class="theme-dark">
+
+  <div class="app">
+    <header>
+      <h1>🌍 Мировое время</h1>
+      <p class="subtitle">Точное время · темы · поиск · избранное · календарь · полный экран</p>
+    </header>
+
+    <!-- ТЕМЫ -->
+    <div class="theme-picker" role="group" aria-label="Выбор цветовой темы">
+      <button class="theme-btn active" data-theme="theme-dark"><span class="theme-dot" style="background:#38bdf8;"></span> Тёмная</button>
+      <button class="theme-btn" data-theme="theme-light"><span class="theme-dot" style="background:#2563eb;"></span> Светлая</button>
+      <button class="theme-btn" data-theme="theme-nature"><span class="theme-dot" style="background:#4ade80;"></span> Природа</button>
+      <button class="theme-btn" data-theme="theme-sunset"><span class="theme-dot" style="background:#fb923c;"></span> Закат</button>
+      <button class="theme-btn" data-theme="theme-ocean"><span class="theme-dot" style="background:#22d3ee;"></span> Океан</button>
+      <button class="theme-btn" data-theme="theme-lavender"><span class="theme-dot" style="background:#c084fc;"></span> Лаванда</button>
+    </div>
+
+    <!-- УПРАВЛЕНИЕ -->
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Поиск города или страны…" autocomplete="off">
+      </div>
+      <div class="control-group">
+        <button class="toggle-btn" id="formatToggle" title="Переключить 12/24-часовой формат">🕐 24ч</button>
+        <button class="toggle-btn" id="sortToggle" title="Сортировка">📋 По порядку</button>
+        <button class="toggle-btn" id="calendarToggle" title="Показать/скрыть календарь">📅 Календарь</button>
+      </div>
+    </div>
+
+    <!-- КАЛЕНДАРЬ -->
+    <div class="calendar-section" id="calendarSection">
+      <div class="calendar-header">
+        <div class="calendar-title">
+          <span>📅</span>
+          <span id="calendarMonthYear">—</span>
+        </div>
+        <div class="calendar-nav">
+          <button class="cal-btn" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+          <button class="cal-today-btn" id="calToday">Сегодня</button>
+          <button class="cal-btn" id="calNext" aria-label="Следующий месяц">›</button>
+        </div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+
+    <!-- РЕКЛАМА -->
+    <div class="ad-banner" id="adBanner">
+      <div class="ad-headline">⚡ Точное время — всегда под рукой</div>
+      <div class="ad-text">Установите наш виджет на главный экран и следите за временем в любимых городах</div>
+      <a class="ad-cta" id="adCta">Узнать больше →</a>
+    </div>
+
+    <!-- ЧАСЫ -->
+    <div class="clock-grid" id="clockGrid"></div>
+
+    <footer>Данные обновляются каждую секунду · часовые пояса IANA · <span id="fpsInfo"></span></footer>
+  </div>
+
+  <!-- МОДАЛКА -->
+  <div class="fullscreen-modal" id="fullscreenModal" role="dialog" aria-modal="true" aria-label="Полноэкранный просмотр времени">
+    <div class="fullscreen-content">
+      <button class="fs-close" id="fsClose" aria-label="Закрыть">✕</button>
+      <div class="fs-city" id="fsCity">—</div>
+      <div class="fs-country" id="fsCountry">—</div>
+      <div class="fs-time" id="fsTime">--:--:--</div>
+      <div class="fs-date" id="fsDate">—</div>
+      <div class="fs-phase" id="fsPhase">—</div>
+      <div class="fs-bar-wrap">
+        <div class="fs-bar-label">
+          <span>00:00</span>
+          <span id="fsProgressText">0%</span>
+          <span>24:00</span>
+        </div>
+        <div class="fs-bar">
+          <div class="fs-bar-fill" id="fsBarFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="fs-tz" id="fsTz">—</div>
+    </div>
+  </div>
+
+  <button class="scroll-top" id="scrollTop" aria-label="Наверх">↑</button>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // ---------- ГОРОДА ----------
+      const CITIES = [
+        { id: 'moscow',    name: 'Москва',       country: 'Россия',         tz: 'Europe/Moscow' },
+        { id: 'london',    name: 'Лондон',       country: 'Великобритания', tz: 'Europe/London' },
+        { id: 'newyork',   name: 'Нью-Йорк',     country: 'США',            tz: 'America/New_York' },
+        { id: 'tokyo',     name: 'Токио',        country: 'Япония',         tz: 'Asia/Tokyo' },
+        { id: 'dubai',     name: 'Дубай',        country: 'ОАЭ',            tz: 'Asia/Dubai' },
+        { id: 'sydney',    name: 'Сидней',       country: 'Австралия',      tz: 'Australia/Sydney' },
+        { id: 'la',        name: 'Лос-Анджелес', country: 'США',            tz: 'America/Los_Angeles' },
+        { id: 'paris',     name: 'Париж',        country: 'Франция',        tz: 'Europe/Paris' },
+        { id: 'berlin',    name: 'Берлин',       country: 'Германия',       tz: 'Europe/Berlin' },
+        { id: 'singapore', name: 'Сингапур',     country: 'Сингапур',       tz: 'Asia/Singapore' },
+        { id: 'saopaulo',  name: 'Сан-Паулу',    country: 'Бразилия',       tz: 'America/Sao_Paulo' },
+        { id: 'capetown',  name: 'Кейптаун',     country: 'ЮАР',            tz: 'Africa/Johannesburg' },
+        { id: 'istanbul',  name: 'Стамбул',      country: 'Турция',         tz: 'Europe/Istanbul' },
+        { id: 'seoul',     name: 'Сеул',         country: 'Южная Корея',    tz: 'Asia/Seoul' },
+        { id: 'mexico',    name: 'Мехико',       country: 'Мексика',        tz: 'America/Mexico_City' },
+        { id: 'reykjavik', name: 'Рейкьявик',    country: 'Исландия',       tz: 'Atlantic/Reykjavik' }
+      ];
+
+      // ---------- СОСТОЯНИЕ ----------
+      const state = {
+        theme: 'theme-dark',
+        use24h: true,
+        sortMode: 'default',
+        pinned: new Set(),
+        query: '',
+        calendarVisible: true,
+        calendarDate: new Date(), // текущий отображаемый месяц
+        fullscreenCityId: null
+      };
+
+      // ---------- DOM ----------
+      const grid = document.getElementById('clockGrid');
+      const searchInput = document.getElementById('searchInput');
+      const formatToggle = document.getElementById('formatToggle');
+      const sortToggle = document.getElementById('sortToggle');
+      const calendarToggle = document.getElementById('calendarToggle');
+      const calendarSection = document.getElementById('calendarSection');
+      const calendarGrid = document.getElementById('calendarGrid');
+      const calendarMonthYear = document.getElementById('calendarMonthYear');
+      const calPrev = document.getElementById('calPrev');
+      const calNext = document.getElementById('calNext');
+      const calToday = document.getElementById('calToday');
+      const scrollTopBtn = document.getElementById('scrollTop');
+      const fpsInfo = document.getElementById('fpsInfo');
+      const modal = document.getElementById('fullscreenModal');
+      const fsClose = document.getElementById('fsClose');
+      const fsCity = document.getElementById('fsCity');
+      const fsCountry = document.getElementById('fsCountry');
+      const fsTime = document.getElementById('fsTime');
+      const fsDate = document.getElementById('fsDate');
+      const fsPhase = document.getElementById('fsPhase');
+      const fsBarFill = document.getElementById('fsBarFill');
+      const fsProgressText = document.getElementById('fsProgressText');
+      const fsTz = document.getElementById('fsTz');
+      const adCta = document.getElementById('adCta');
+
+      // ---------- СОХРАНЕНИЕ ----------
+      function saveState() {
+        try {
+          localStorage.setItem('worldclock-state', JSON.stringify({
+            theme: state.theme,
+            use24h: state.use24h,
+            sortMode: state.sortMode,
+            pinned: [...state.pinned],
+            calendarVisible: state.calendarVisible
+          }));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem('worldclock-state');
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (data.theme) state.theme = data.theme;
+            if (typeof data.use24h === 'boolean') state.use24h = data.use24h;
+            if (data.sortMode) state.sortMode = data.sortMode;
+            if (Array.isArray(data.pinned)) state.pinned = new Set(data.pinned);
+            if (typeof data.calendarVisible === 'boolean') state.calendarVisible = data.calendarVisible;
+          }
+        } catch (e) {}
+        if (!state.theme) state.theme = 'theme-dark';
+      }
+
+      // ---------- ВРЕМЯ ----------
+      function getTimeParts(date, tz) {
+        const timeFmt = new Intl.DateTimeFormat('ru-RU', {
+          timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit',
+          hour12: !state.use24h
+        });
+        const dateFmt = new Intl.DateTimeFormat('ru-RU', {
+          timeZone: tz, weekday: 'short', day: 'numeric', month: 'short'
+        });
+        return { time: timeFmt.format(date), date: dateFmt.format(date) };
+      }
+
+      function getHourInZone(date, tz) {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz, hour: 'numeric', hour12: false
+        }).formatToParts(date);
+        const h = parts.find(p => p.type === 'hour');
+        return h ? parseInt(h.value, 10) : 0;
+      }
+
+      function getMinutesInZone(date, tz) {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz, minute: 'numeric'
+        }).formatToParts(date);
+        const m = parts.find(p => p.type === 'minute');
+        return m ? parseInt(m.value, 10) : 0;
+      }
+
+      function getDayPhase(hour) {
+        if (hour >= 5 && hour < 12) return '🌅 Утро';
+        if (hour >= 12 && hour < 17) return '☀️ День';
+        if (hour >= 17 && hour < 21) return '🌇 Вечер';
+        return '🌙 Ночь';
+      }
+
+      function getDayProgress(date, tz) {
+        const h = getHourInZone(date, tz);
+        const m = getMinutesInZone(date, tz);
+        return ((h * 60 + m) / 1440) * 100;
+      }
+
+      // ---------- КАЛЕНДАРЬ ----------
+      const WEEKDAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+      const MONTHS_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь',
+                         'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+      function renderCalendar() {
+        const view = state.calendarDate;
+        const year = view.getFullYear();
+        const month = view.getMonth();
+
+        calendarMonthYear.textContent = MONTHS_RU[month] + ' ' + year;
+
+        // первый день месяца (0 = Вс, 1 = Пн ... 6 = Сб) — приводим к Пн=0
+        const firstDay = new Date(year, month, 1);
+        let startOffset = firstDay.getDay() - 1;
+        if (startOffset < 0) startOffset = 6; // воскресенье -> 6
+
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+        const today = new Date();
+        const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+        const todayDate = today.getDate();
+
+        let html = '';
+
+        // заголовки дней недели
+        WEEKDAYS.forEach((wd, i) => {
+          const isWeekend = i >= 5;
+          html += `<div class="cal-weekday${isWeekend ? ' weekend' : ''}">${wd}</div>`;
+        });
+
+        // предыдущий месяц
+        for (let i = startOffset - 1; i >= 0; i--) {
+          const dayNum = daysInPrevMonth - i;
+          html += `<div class="cal-day other-month"><span class="day-num">${dayNum}</span></div>`;
+        }
+
+        // текущий месяц
+        for (let d = 1; d <= daysInMonth; d++) {
+          // день недели для d (0=Пн ... 6=Вс)
+          const dayOfWeek = (startOffset + d - 1) % 7;
+          const isWeekend = dayOfWeek >= 5;
+          const isToday = isCurrentMonth && d === todayDate;
+
+          let cls = 'cal-day';
+          if (isWeekend) cls += ' weekend';
+          if (isToday) cls += ' today';
+
+          html += `<div class="${cls}"><span class="day-num">${d}</span></div>`;
+        }
+
+        // следующий месяц — добиваем до полных 6 рядов (42 ячейки)
+        const totalCells = startOffset + daysInMonth;
+        const remaining = 42 - totalCells;
+        for (let d = 1; d <= remaining; d++) {
+          html += `<div class="cal-day other-month"><span class="day-num">${d}</span></div>`;
+        }
+
+        calendarGrid.innerHTML = html;
+      }
+
+      function changeMonth(delta) {
+        const d = new Date(state.calendarDate);
+        d.setDate(1);
+        d.setMonth(d.getMonth() + delta);
+        state.calendarDate = d;
+        renderCalendar();
+      }
+
+      function goToday() {
+        state.calendarDate = new Date();
+        renderCalendar();
+      }
+
+      function setCalendarVisible(visible) {
+        state.calendarVisible = visible;
+        calendarSection.style.display = visible ? '' : 'none';
+        calendarToggle.classList.toggle('on', visible);
+        saveState();
+      }
+
+      // ---------- КАРТОЧКИ ----------
+      const cardRefs = new Map();
+
+      function buildCards() {
+        grid.innerHTML = '';
+        cardRefs.clear();
+
+        let order = [...CITIES];
+        if (state.sortMode === 'name') {
+          order.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+        } else if (state.sortMode === 'time') {
+          const now = new Date();
+          order.sort((a, b) => {
+            const ha = getHourInZone(now, a.tz) * 60 + getMinutesInZone(now, a.tz);
+            const hb = getHourInZone(now, b.tz) * 60 + getMinutesInZone(now, b.tz);
+            return ha - hb;
+          });
+        }
+
+        if (state.sortMode !== 'time') {
+          order.sort((a, b) => {
+            const pa = state.pinned.has(a.id) ? 0 : 1;
+            const pb = state.pinned.has(b.id) ? 0 : 1;
+            return pa - pb;
+          });
+        }
+
+        order.forEach((city) => {
+          const card = document.createElement('div');
+          card.className = 'clock-card';
+          if (state.pinned.has(city.id)) card.classList.add('pinned');
+          card.dataset.id = city.id;
+
+          card.innerHTML = `
+            <div class="city">${city.name}</div>
+            <div class="country">${city.country}</div>
+            <div class="time">--:--:--</div>
+            <div class="date">—</div>
+            <div class="day-bar"><div class="day-bar-fill" style="width:0%"></div></div>
+            <div class="tz-label">
+              <span>${city.tz}</span>
+              <span class="day-phase">—</span>
+            </div>
+            <div class="expand-icon" title="Открыть полный экран">⛶</div>
+          `;
+
+          // Клик по карточке — избранное
+          card.addEventListener('click', (e) => {
+            // если клик по иконке расширения — открываем модалку
+            if (e.target.closest('.expand-icon')) {
+              e.stopPropagation();
+              openFullscreen(city.id);
+              return;
+            }
+            togglePin(city.id);
+          });
+
+          // Двойной клик — тоже полный экран
+          card.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            openFullscreen(city.id);
+          });
+
+          grid.appendChild(card);
+
+          cardRefs.set(city.id, {
+            card,
+            timeEl: card.querySelector('.time'),
+            dateEl: card.querySelector('.date'),
+            phaseEl: card.querySelector('.day-phase'),
+            barEl: card.querySelector('.day-bar-fill')
+          });
+        });
+
+        applyFilter();
+      }
+
+      // ---------- ИЗБРАННОЕ ----------
+      function togglePin(id) {
+        if (state.pinned.has(id)) state.pinned.delete(id);
+        else state.pinned.add(id);
+        saveState();
+        if (state.sortMode !== 'time') rebuildOrder();
+        else {
+          cardRefs.forEach((refs, cid) => {
+            refs.card.classList.toggle('pinned', state.pinned.has(cid));
+          });
+        }
+      }
+
+      function rebuildOrder() {
+        const cardsById = new Map();
+        cardRefs.forEach((refs, id) => cardsById.set(id, refs.card));
+
+        let order = [...CITIES];
+        if (state.sortMode === 'name') {
+          order.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+        }
+        order.sort((a, b) => {
+          const pa = state.pinned.has(a.id) ? 0 : 1;
+          const pb = state.pinned.has(b.id) ? 0 : 1;
+          return pa - pb;
+        });
+
+        order.forEach(city => {
+          const card = cardsById.get(city.id);
+          if (card) grid.appendChild(card);
+        });
+
+        cardRefs.forEach((refs, cid) => {
+          refs.card.classList.toggle('pinned', state.pinned.has(cid));
+        });
+
+        applyFilter();
+      }
+
+      // ---------- ФИЛЬТР ----------
+      function applyFilter() {
+        const q = state.query.trim().toLowerCase();
+        let visibleCount = 0;
+
+        cardRefs.forEach((refs, id) => {
+          const city = CITIES.find(c => c.id === id);
+          if (!city) return;
+          const match = !q ||
+            city.name.toLowerCase().includes(q) ||
+            city.country.toLowerCase().includes(q) ||
+            city.tz.toLowerCase().includes(q);
+          refs.card.classList.toggle('hidden', !match);
+          if (match) visibleCount++;
+        });
+
+        let emptyEl = grid.querySelector('.empty-state');
+        if (visibleCount === 0) {
+          if (!emptyEl) {
+            emptyEl = document.createElement('div');
+            emptyEl.className = 'empty-state';
+            emptyEl.textContent = '😕 Ничего не найдено. Попробуйте другой запрос.';
+            grid.appendChild(emptyEl);
+          }
+        } else if (emptyEl) {
+          emptyEl.remove();
+        }
+      }
+
+      // ---------- ОБНОВЛЕНИЕ ЧАСОВ ----------
+      function updateAllClocks() {
+        const now = new Date();
+
+        cardRefs.forEach((refs, id) => {
+          const city = CITIES.find(c => c.id === id);
+          if (!city) return;
+          try {
+            const { time, date } = getTimeParts(now, city.tz);
+            const hour = getHourInZone(now, city.tz);
+            const progress = getDayProgress(now, city.tz);
+
+            refs.timeEl.textContent = time;
+            refs.dateEl.textContent = date;
+            refs.phaseEl.textContent = getDayPhase(hour);
+            refs.barEl.style.width = progress.toFixed(2) + '%';
+          } catch (e) {
+            refs.timeEl.textContent = '--:--:--';
+            refs.dateEl.textContent = '—';
+          }
+        });
+
+        // обновляем модалку, если открыта
+        if (state.fullscreenCityId) {
+          updateFullscreen();
+        }
+      }
+
+      // ---------- ПОЛНЫЙ ЭКРАН ----------
+      function openFullscreen(cityId) {
+        const city = CITIES.find(c => c.id === cityId);
+        if (!city) return;
+
+        state.fullscreenCityId = cityId;
+        fsCity.textContent = city.name;
+        fsCountry.textContent = city.country;
+        fsTz.textContent = city.tz;
+
+        modal.classList.add('open');
+        document.body.classList.add('modal-open');
+
+        updateFullscreen();
+      }
+
+      function closeFullscreen() {
+        modal.classList.remove('open');
+        document.body.classList.remove('modal-open');
+        state.fullscreenCityId = null;
+      }
+
+      function updateFullscreen() {
+        if (!state.fullscreenCityId) return;
+        const city = CITIES.find(c => c.id === state.fullscreenCityId);
+        if (!city) return;
+
+        const now = new Date();
+        try {
+          const { time, date } = getTimeParts(now, city.tz);
+          const hour = getHourInZone(now, city.tz);
+          const progress = getDayProgress(now, city.tz);
+
+          fsTime.textContent = time;
+          fsDate.textContent = date;
+          fsPhase.textContent = getDayPhase(hour);
+          fsBarFill.style.width = progress.toFixed(2) + '%';
+          fsProgressText.textContent = progress.toFixed(1) + '%';
+        } catch (e) {
+          fsTime.textContent = '--:--:--';
+        }
+      }
+
+      // ---------- ТЕМА ----------
+      function setTheme(themeName) {
+        document.body.classList.remove(
+          'theme-dark', 'theme-light', 'theme-nature',
+          'theme-sunset', 'theme-ocean', 'theme-lavender'
+        );
+        document.body.classList.add(themeName);
+        state.theme = themeName;
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === themeName);
+        });
+        saveState();
+      }
+
+      // ---------- ФОРМАТ ----------
+      function updateFormatButton() {
+        formatToggle.textContent = state.use24h ? '🕐 24ч' : '🕐 12ч';
+        formatToggle.classList.toggle('on', !state.use24h);
+      }
+
+      function toggleFormat() {
+        state.use24h = !state.use24h;
+        updateFormatButton();
+        saveState();
+        updateAllClocks();
+      }
+
+      // ---------- СОРТИРОВКА ----------
+      function updateSortButton() {
+        const labels = { default: '📋 По порядку', name: '🔤 По имени', time: '⏰ По времени' };
+        sortToggle.textContent = labels[state.sortMode];
+        sortToggle.classList.toggle('on', state.sortMode !== 'default');
+      }
+
+      function cycleSort() {
+        const modes = ['default', 'name', 'time'];
+        const idx = modes.indexOf(state.sortMode);
+        state.sortMode = modes[(idx + 1) % modes.length];
+        updateSortButton();
+        saveState();
+        rebuildOrder();
+      }
+
+      // ---------- СКРОЛЛ ----------
+      function handleScroll() {
+        scrollTopBtn.classList.toggle('visible', window.scrollY > 300);
+      }
+      scrollTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      window.addEventListener('scroll', handleScroll, { passive: true });
+
+      // ---------- ЦИКЛ ----------
+      function tick() {
+        updateAllClocks();
+
+        const now = new Date();
+        const delay = 1000 - now.getMilliseconds();
+
+        if (fpsInfo) {
+          fpsInfo.textContent = 'последнее обновление: ' +
+            now.toLocaleTimeString('ru-RU', { hour12: false });
+        }
+
+        setTimeout(tick, delay);
+      }
+
+      // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+      function init() {
+        loadState();
+        setTheme(state.theme);
+        updateFormatButton();
+        updateSortButton();
+        buildCards();
+        renderCalendar();
+
+        // календарь видимость
+        setCalendarVisible(state.calendarVisible);
+
+        // темы
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+        });
+
+        // кнопки
+        formatToggle.addEventListener('click', toggleFormat);
+        sortToggle.addEventListener('click', cycleSort);
+        calendarToggle.addEventListener('click', () => setCalendarVisible(!state.calendarVisible));
+
+        // поиск
+        let debounceTimer = null;
+        searchInput.addEventListener('input', (e) => {
+          clearTimeout(debounceTimer);
+          const val = e.target.value;
+          debounceTimer = setTimeout(() => {
+            state.query = val;
+            applyFilter();
+          }, 150);
+        });
+
+        // календарь навигация
+        calPrev.addEventListener('click', () => changeMonth(-1));
+        calNext.addEventListener('click', () => changeMonth(1));
+        calToday.addEventListener('click', goToday);
+
+        // модалка
+        fsClose.addEventListener('click', closeFullscreen);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeFullscreen();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && state.fullscreenCityId) closeFullscreen();
+        });
+
+        // реклама
+        adCta.addEventListener('click', (e) => {
+          e.preventDefault();
+          alert('Спасибо за интерес! Это демо-реклама.');
+        });
+
+        // автообновление календаря при смене дня (каждую минуту проверяем)
+        setInterval(() => {
+          const now = new Date();
+          const view = state.calendarDate;
+          // если отображается текущий месяц — обновляем, чтобы подсветить "сегодня"
+          if (now.getFullYear() === view.getFullYear() && now.getMonth() === view.getMonth()) {
+            renderCalendar();
+          }
+        }, 60000);
+
+        updateAllClocks();
+        tick();
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            updateAllClocks();
+            renderCalendar();
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
